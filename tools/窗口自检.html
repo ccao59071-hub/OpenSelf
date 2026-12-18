@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Codex 窗口自检 · OpenSelf</title>
+<style>
+:root{color-scheme:light;--ink:#152f2c;--muted:#526b66;--line:#d9e0d9;--accent:#066756;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ef;color:var(--ink);font:16px/1.64 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1150px;margin:auto;padding:22px 4vw 34px}
+header,nav,.brand,.controls,summary,.legend{display:flex;align-items:center}
+header,nav,summary,.legend{justify-content:space-between}
+header{padding-bottom:18px;border-bottom:1px solid #cdd8d1;font-size:13px;color:var(--muted)}
+.brand{gap:10px}
+.brand b{letter-spacing:-.7px;font-size:21px;color:var(--ink)}
+.brand svg{color:var(--accent)}
+.edition{font:12px var(--mono);letter-spacing:.06em}
+h1{text-wrap:balance;font-size:clamp(26px,3.4vw,43px);line-height:1.28;letter-spacing:-.03em;margin:30px 0 9px}
+p{margin:0}
+p.intro{color:var(--muted);font-size:16px}
+nav{margin:23px 0 12px;gap:10px;flex-wrap:wrap}
+.controls{gap:10px}
+button{font:inherit;font-weight:600;font-size:14px;cursor:pointer;padding:8px 15px;border:1px solid #cbd6cf;border-radius:9px;background:transparent;color:var(--ink)}
+button:hover{border-color:var(--accent)}
+#demo{background:#d9ede1;color:#145a45;border-color:transparent}
+#demo:hover{background:#c9e6d4}
+#mode{font-size:14px;font-weight:600;color:var(--accent)}
+.board{border-radius:18px;overflow:hidden;display:grid;grid-template-columns:1.26fr 1fr;box-shadow:0 3px 16px #18352d09}
+form{background:#fff;border:1px solid var(--line);border-right:none;border-radius:18px 0 0 18px;padding:5px 30px}
+fieldset{margin:0;border:0;padding:18px 0 21px;min-width:0}
+fieldset+fieldset{border-top:1px solid var(--line)}
+legend{float:left;width:100%;padding:0;font-weight:660;font-size:17px}
+legend span{color:var(--accent);font:600 14px var(--mono);margin-right:12px}
+fieldset p{clear:both;color:var(--muted);font-size:14px;padding:4px 0 11px}
+code,kbd{font: .93em var(--mono);overflow-wrap:anywhere}
+code{color:var(--accent)}
+.options{display:flex;background:#eff2ef;border-radius:10px;padding:3px;gap:3px}
+label{flex:1;text-align:center;position:relative;font-size:14px;color:#415852;min-width:0;cursor:pointer}
+label span{display:block;padding:9px 0;border-radius:8px}
+label:hover span{color:var(--accent);background:#e3ebe5}
+label input{position:absolute;opacity:0;top:0;left:0;margin:0;width:100%;height:100%;cursor:pointer}
+input:checked+span{color:white;background:var(--accent);font-weight:620}
+input[value=unknown]:checked+span{color:var(--ink);background:white;box-shadow:0 1px 5px #1c37281a}
+input:focus-visible+span,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d47224;outline-offset:3px}
+aside{--signal:#c1d6cf;background:#113e37;color:#fff;padding:26px 31px 24px;display:flex;flex-direction:column;align-items:stretch}
+aside[data-state=connected]{--signal:#94f6c0}
+aside[data-state=disconnected],aside[data-state=conflict]{--signal:#ffbe84}
+.legend{font-size:13px;color:#bdd6ce}
+.legend b{display:inline-block;color:var(--signal);font-weight:550}
+.graph{margin:14px auto 2px;display:block;max-width:315px;width:100%;color:var(--signal)}
+#wire{stroke-dasharray:4 7}
+[data-state=connected] #wire{stroke-dasharray:none}
+h2{margin:14px 0 5px;font-size:26px;letter-spacing:-.03em;line-height:1.33;color:var(--signal)}
+aside p{font-size:15px;color:#e5f2ed}
+#next{margin:20px 0 0;border-top:1px solid #ffffff32;padding-top:16px}
+#next h3{margin:0 0 6px;color:#b0e9d7;font-size:14px;font-weight:660}
+#note{font-size:13px;color:#bed6ce;padding-top:9px}
+aside code{white-space:nowrap;color:#d7fff0;font-weight:bold}
+footer{padding-top:14px;color:var(--muted);font-size:13px}
+details{border-bottom:1px solid #cdd8d1;padding:0 0 12px;margin-bottom:14px}
+summary{cursor:pointer;font-weight:600;color:var(--ink);padding:12px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";font-size:18px}
+details[open] summary:after{content:"－"}
+details p{font-size:14px;margin:0 0 10px;max-width:84ch;color:var(--muted)}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+.links{font-size:14px;display:flex;gap:6px 18px;flex-wrap:wrap;padding:3px 0 7px}
+.notice{font-size:13px;color:#566861}
+noscript{display:block;font-weight:600;color:#863700}
+@media(min-width:1150px){main{padding-inline:54px}}
+@media(max-width:830px){
+main{max-width:680px;padding:18px 5vw 32px}
+.board{display:block}
+form{border-right:1px solid var(--line);border-radius:18px 18px 0 0;padding:0 21px}
+h1{margin-top:22px}
+p.intro{font-size:15px}
+aside{padding:21px 22px}
+.graph{max-width:230px;margin-top:8px}
+h2{font-size:23px;margin-top:7px}
+fieldset{padding:14px 0}
+fieldset p{font-size:13px}
+legend{font-size:16px}
+nav{margin-top:18px}
+}
+@media(max-width:480px){
+header{padding-bottom:11px}
+.brand b{font-size:19px}
+.brand{gap:7px}
+.edition{font-size:11px}
+form{padding-inline:15px}
+.controls{gap:6px}
+button{padding:8px 10px;font-size:13px}
+#mode{font-size:13px}
+nav{gap:8px}
+.board{border-radius:14px}
+aside{padding:18px}
+.graph{display:none}
+h2{margin:13px 0 7px}
+}
+@media print{main{padding:0}nav{display:none}aside{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg width="27" height="27" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4">
+      <path d="M26 12V8a4 4 0 0 0-4-4H9a5 5 0 0 0-5 5v13a5 5 0 0 0 5 5h4"/>
+      <path d="M12 22v-6a4 4 0 0 1 4-4h5M20 19v9h9"/>
+    </svg>
+    <b>OpenSelf</b><span>离线工具</span>
+  </div>
+  <span class="edition">Q001 / CODEX</span>
+</header>
+<h1>这个 Codex 窗口连上后台了吗？</h1>
+<p class="intro">自检通过、后台运行中，窗口也可能独立工作。按你看到的结果选择，不确定就保留「未知」。</p>
+<noscript>浏览器禁用了 JavaScript，无法更新判断。请直接在目标窗口输入 /daemon 查看连接。</noscript>
+<nav aria-label="示范与重置">
+  <span id="mode">填写你的观察</span>
+  <div class="controls">
+    <button id="demo" type="button">代入真实案例</button>
+    <button id="reset" type="button">重置</button>
+  </div>
+</nav>
+<div class="board">
+<form id="observations" autocomplete="off">
+  <fieldset>
+    <legend><span>01</span>Codex 自检结果</legend>
+    <p>在终端运行 <code>codex doctor</code>。自检可能探测网络。</p>
+    <div class="options">
+      <label><input name="doctor" type="radio" value="unknown" checked><span>未知</span></label>
+      <label><input name="doctor" type="radio" value="ok"><span>全通过</span></label>
+      <label><input name="doctor" type="radio" value="warning"><span>有警告</span></label>
+      <label><input name="doctor" type="radio" value="fail"><span>有失败</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend><span>02</span>本地共享服务</legend>
+    <p>用 <code>codex app-server daemon version</code> 查看。查询失败时选未知。</p>
+    <div class="options">
+      <label><input name="server" type="radio" value="unknown" checked><span>未知</span></label>
+      <label><input name="server" type="radio" value="running"><span>运行中</span></label>
+      <label><input name="server" type="radio" value="stopped"><span>未运行</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend><span>03</span>当前窗口的连接</legend>
+    <p>在目标窗口输入 <code>/daemon</code>。只看到版本号时选未知。按 <kbd>Esc</kbd> 返回。</p>
+    <div class="options">
+      <label><input name="ui" type="radio" value="unknown" checked><span>未知</span></label>
+      <label><input name="ui" type="radio" value="connected"><span>已连接</span></label>
+      <label><input name="ui" type="radio" value="disconnected"><span>未连接</span></label>
+    </div>
+  </fieldset>
+</form>
+<aside id="result" aria-live="polite" aria-atomic="true" data-state="unknown">
+  <div class="legend"><span id="source">依据你的选择</span><b id="count">已知 0 / 3 项</b></div>
+  <svg class="graph" viewBox="0 0 304 108" fill="none" aria-hidden="true">
+    <g stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="16" y="21" width="64" height="48" rx="6"/>
+      <path d="M16 32H80 M23 26h1m4 0h1m4 0h1M30 43l7 7-7 7m13 0h13"/>
+      <rect x="224" y="21" width="64" height="21" rx="5"/><rect x="224" y="48" width="64" height="21" rx="5"/>
+      <path d="M235 31h11m-11 27h11m26-27h3m-3 27h3"/>
+      <path id="wire" d="M87 45h43M174 45h43"/>
+      <circle cx="152" cy="45" r="16" fill="#113e37"/>
+    </g>
+    <g text-anchor="middle" fill="currentColor">
+      <text id="symbol" x="152" y="52" font-size="20" font-weight="600">?</text>
+      <text x="48" y="95" font-size="13">当前窗口</text><text x="256" y="95" font-size="13">共享服务</text>
+    </g>
+  </svg>
+  <h2 id="title">窗口连接未知</h2>
+  <p id="reason">只有目标窗口的观察才能确认它的连接状态。</p>
+  <div id="next"><h3>下一步</h3>
+    <p id="action">回到你正在用的那个 Codex 窗口，输入 <code>/daemon</code>。只看连接信息，按 Esc 返回。</p>
+    <p id="note"></p>
+  </div>
+</aside>
+</div>
+<footer>
+  <p class="notice">此页仅根据手动选择判断，不检测本机，不保存或上传数据。请在同一用户、同一环境中对照。</p>
+  <details>
+    <summary>为什么要分开看？查看案例与证据</summary>
+    <p>2026 年 12 月 17 日，macOS 上的 Codex CLI 0.178.0-alpha.5 最终有 24 项自检通过，共享服务正在运行。默认启动的窗口仍显示未连接。启动脚本附加的 <code>-c</code> 覆盖项使该版本选择了内嵌模式，窗口仍能工作。</p>
+    <p>在同一用户已有的本地服务上，用 <code>codex --remote unix://</code> 另开窗口可以连接。两次观察之间没有重启服务。这个对照说明，只看自检和后台状态不足以确定当前窗口的连接。</p>
+    <p>这是一次本地观察，无法说明其他版本、全部 <code>-c</code> 参数或远程环境的行为。不要为了消除提示而直接删除配置、更新或重启服务。</p>
+    <div class="links"><a href="https://learn.chatgpt.com/docs/developer-commands?surface=cli" target="_blank" rel="noopener noreferrer">OpenAI 命令说明 ↗</a><a href="https://github.com/openai/codex/blob/rust-v0.178.0-alpha.5/codex-rs/tui/src/daemon_startup.rs#L81-L136" target="_blank" rel="noopener noreferrer">对应版本启动逻辑 ↗</a></div>
+    <p>以下链接需要完整的 OpenSelf 文件夹。</p>
+    <div class="links"><a href="../Vault/Evidence/E001.md">E001 · 对照证据</a><a href="../Vault/Cards/C001.md">C001 · 连接判断</a><a href="../Vault/Cards/C002.md">C002 · 排查顺序</a><a href="check_codex.py">命令行工具</a></div>
+  </details>
+</footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const form=el("observations");
+function update(example=false) {
+  const {doctor,server,ui}=Object.fromEntries(new FormData(form));
+  const conflict=server==="stopped" && ui==="connected";
+  const state=conflict?"conflict":ui;
+  const known=[doctor,server,ui].filter(v=>v!=="unknown").length;
+  el("mode").textContent=example?"案例 · 12 月 17 日":"填写你的观察";
+  el("source").textContent=example?"案例结果 · 仅供对照":"依据你的选择";
+  el("count").textContent="已知 "+known+" / 3 项";
+  el("result").dataset.state=state;
+  el("symbol").textContent={unknown:"?",conflict:"!",connected:"✓",disconnected:"×"}[state];
+  let title,reason,action;
+  if(conflict) {
+    title="两项观察有冲突";
+    reason="窗口显示已连接，本地服务却显示未运行。暂时无法确认它们指向同一服务。";
+    action="核对机器、当前用户、运行环境和观察时间。确认是否连接到了远程服务，再查本地服务状态。";
+  } else if(ui==="connected") {
+    title="窗口显示已连接";
+    reason="依据是这个窗口的 /daemon 观察。该结论只适用于你查看的窗口和时刻。";
+    action=server==="unknown"?"如果还要确认本地服务本身，可另开同环境终端，查询第 02 项。":"可以继续使用这个窗口。其他窗口需要分别核对，无需为此重启服务。";
+  } else if(ui==="disconnected") {
+    title="窗口显示未连接";
+    if(server==="running") {
+      reason="共享服务正在运行，当前窗口仍可能使用内嵌模式。";
+      action="在原窗口查看 /warnings。如果提示命令行覆盖触发内嵌模式，检查启动脚本是否额外传入了 -c。先保留原配置。";
+    } else if(server==="stopped") {
+      reason="你观察到本地服务未运行，窗口也没有连接。内嵌模式仍可工作。";
+      action="先核对是否确实需要共享服务。查看 /warnings 和启动参数，确认有无其他任务后再决定如何处理。";
+    } else {
+      reason="这个窗口没有连上。仅凭这一点无法判断后台是否在运行。";
+      action="另开同环境终端，查询第 02 项。若查询失败，保留未知并核对版本与命令支持情况。";
+    }
+  } else {
+    title="窗口连接未知";
+    reason=server==="running" && doctor==="ok"?"自检通过，后台也在运行。两项结果仍无法证明这个窗口已连上它。":"只有目标窗口的观察才能确认它的连接状态。";
+    action="回到你正在用的那个 Codex 窗口，输入 /daemon。只看连接信息，按 Esc 返回。";
+  }
+  el("title").textContent=title;
+  el("reason").textContent=reason;
+  const next=el("action");
+  next.replaceChildren();
+  for (const part of action.split(/(\/daemon|\/warnings|-c)/)) {
+    if (["/daemon","/warnings","-c"].includes(part)) {
+      const token=document.createElement("code");
+      token.textContent=part;
+      next.append(token);
+    } else next.append(part);
+  }
+  el("note").textContent=doctor==="fail"?"自检有失败项，请另行核对失败详情。":doctor==="warning"?"请单独查看自检警告，确认它是否与连接有关。":"";
+}
+form.addEventListener("change",()=>update());
+el("demo").addEventListener("click",()=>{
+  form.elements.doctor.value="ok";
+  form.elements.server.value="running";
+  form.elements.ui.value="disconnected";
+  update(true);
+  if(window.matchMedia("(max-width:830px)").matches) el("result").scrollIntoView({block:"nearest"});
+});
+el("reset").addEventListener("click",()=>{form.reset();update()});
+form.reset();
+update();
+</script>
+</body>
+</html>

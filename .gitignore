@@ -1,0 +1,17 @@
+.obsidian/
+.trash/
+.DS_Store
+*.pyc
+__pycache__/
+.env
+.env.*
+*.sqlite*
+*.db
+*.dump
+*.log
+*.key
+*.pem
+.auth/
+private/
+secrets/
+Vault/Drafts/
